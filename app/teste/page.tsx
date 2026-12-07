@@ -5,6 +5,7 @@ import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Card } from "../components/Card";
 import { Modal } from "../components/Modal";
+import { Loading } from "../components/Loading";
 import { ArrowRightIcon } from "../components/ArrowRightIcon";
 import { PlusIcon } from "../components/PlusIcon";
 import { CheckIcon } from "../components/CheckIcon";
@@ -31,7 +32,11 @@ export default function Teste() {
       <Button variant="secondary" onClick={() => setModalAberto(true)}>
         Abrir modal
       </Button>
-
+      {/* Loading com texto e sem texto */}
+      <Card className="flex flex-col gap-6">
+        <Loading text="Carregando produtos..." />
+        <Loading />
+      </Card>
       {/* Cards com os números da tela "Produtos" */}
       <Card>
         <p className="text-xs text-gray-600">Total em Catálogo</p>
