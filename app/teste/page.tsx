@@ -6,6 +6,7 @@ import { Input } from "../components/Input";
 import { Card } from "../components/Card";
 import { Modal } from "../components/Modal";
 import { Loading } from "../components/Loading";
+import { Toast } from "../components/Toast";
 import { ArrowRightIcon } from "../components/ArrowRightIcon";
 import { PlusIcon } from "../components/PlusIcon";
 import { CheckIcon } from "../components/CheckIcon";
@@ -14,7 +15,7 @@ import { CheckIcon } from "../components/CheckIcon";
 export default function Teste() {
   // Guarda se o modal está aberto (true) ou fechado (false).
   const [modalAberto, setModalAberto] = useState(false);
-
+  const [toastAberto, setToastAberto] = useState(false);
   return (
     <main className="mx-auto flex max-w-sm flex-col gap-4 bg-gray-50 p-10">
       {/* Modal: só aparece quando modalAberto é true */}
@@ -31,6 +32,18 @@ export default function Teste() {
       {/* Botão que abre o modal */}
       <Button variant="secondary" onClick={() => setModalAberto(true)}>
         Abrir modal
+      </Button>
+      {/* Toast: aparece no canto de cima e some sozinho em 4 segundos */}
+      <Toast
+        open={toastAberto}
+        onClose={() => setToastAberto(false)}
+        message="Produto salvo com sucesso!"
+        type="success"
+      />
+
+      {/* Botão que mostra o toast */}
+      <Button variant="secondary" onClick={() => setToastAberto(true)}>
+        Mostrar toast
       </Button>
       {/* Loading com texto e sem texto */}
       <Card className="flex flex-col gap-6">
