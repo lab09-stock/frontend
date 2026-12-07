@@ -1,14 +1,37 @@
+"use client";
+
+import { useState } from "react";
 import { Button } from "../components/Button";
 import { Input } from "../components/Input";
 import { Card } from "../components/Card";
+import { Modal } from "../components/Modal";
 import { ArrowRightIcon } from "../components/ArrowRightIcon";
 import { PlusIcon } from "../components/PlusIcon";
 import { CheckIcon } from "../components/CheckIcon";
 
 // Página que mostra os componentes do design do StockFlow.
 export default function Teste() {
+  // Guarda se o modal está aberto (true) ou fechado (false).
+  const [modalAberto, setModalAberto] = useState(false);
+
   return (
     <main className="mx-auto flex max-w-sm flex-col gap-4 bg-gray-50 p-10">
+      {/* Modal: só aparece quando modalAberto é true */}
+      <Modal
+        open={modalAberto}
+        onClose={() => setModalAberto(false)}
+        title="Excluir categoria"
+        confirmLabel="Excluir"
+        onConfirm={() => setModalAberto(false)}
+      >
+        Tem certeza que quer excluir a categoria Eletrônicos?
+      </Modal>
+
+      {/* Botão que abre o modal */}
+      <Button variant="secondary" onClick={() => setModalAberto(true)}>
+        Abrir modal
+      </Button>
+
       {/* Cards com os números da tela "Produtos" */}
       <Card>
         <p className="text-xs text-gray-600">Total em Catálogo</p>
