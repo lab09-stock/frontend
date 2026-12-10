@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import stockFlowLogo from "@/src/assets/stockFlow.png";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Archive, Shapes, ArrowLeftRight } from "lucide-react";
@@ -17,7 +18,7 @@ export default function Sidebar() {
   return (
     <aside className="flex w-64 flex-col gap-6 border-r border-gray-200 bg-gray-100 p-4 text-gray-900">
       <div className="flex items-center gap-3 px-2">
-        <Image src="/logo.png" alt="StockFlow" width={40} height={40} />
+        <Image src={stockFlowLogo} alt="StockFlow" width={40} height={40} />
         <span className="text-xl font-semibold">StockFlow</span>
       </div>
 
