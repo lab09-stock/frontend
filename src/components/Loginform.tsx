@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, CircleAlert } from 'lucide-react';
 import { getAdminRedirectRoute } from '../lib/routes';
+import { GoogleLogin } from '@react-oauth/google';
 
 interface LoginFormProps {
   redirectTo?: string;
@@ -20,6 +21,24 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleGoogleSuccess = async (credential: string) => {
+    setErrorMessage(null);
+    setIsLoading(true);
+
+    try {
+      // O envio da credencial ao backend será implementado
+      // quando o endpoint POST /auth/google estiver disponível.
+
+      setErrorMessage(
+        'Google autenticado. A integração com o servidor ainda está pendente.'
+      );
+    } catch {
+      setErrorMessage('Não foi possível iniciar a autenticação com o Google.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const validateForm = (): string | null => {
     const trimmedEmail = email.trim();
@@ -193,6 +212,35 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
           </>
         )}
       </button>
+
+      {/* Separador */}
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1 bg-slate-200"/>
+        <span className="text-xs text-slate-400 font-medium">
+            OU
+        </span>   
+        <div className="h-px flex-1 bg-slate-200"/>     
+      </div>
+
+      {/* Botão do Google */}
+
+      <div className="w-full flex justify-center">
+        <GoogleLogin
+          onSuccess={(response) => {
+            if (response.credential) {
+              handleGoogleSuccess(response.credential);
+            }
+          }}
+          onError={() => {
+            setErrorMessage('Não foi possível conectar com o Google.');
+          }}
+          theme="outline"
+          size="large"
+          text="continue_with"
+          shape="rectangular"
+          width="100%"
+        />
+      </div>
     </form>
   );
 }
