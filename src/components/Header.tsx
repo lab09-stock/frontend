@@ -13,7 +13,14 @@ const initials = (name: string) =>
 export default function Header() {
   const [user, setUser] = useState<User | null>(null);
   useEffect(() => {
-    setUser({ name: "Usuário Teste", role: "Gerente" });
+    let active = true;
+    // Em caso de sessão inválida, o client HTTP já redireciona para o login.
+    me()
+      .then((data) => active && setUser(data))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
   return (
     <header className="flex h-16 items-center justify-end border-b border-gray-200 bg-white px-6 text-black">
