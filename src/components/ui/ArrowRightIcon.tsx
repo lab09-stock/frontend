@@ -1,5 +1,5 @@
 //arrow pointin right icon 
-export function ArrowRightIcon({ className = "h4 w-4" }:{className?: string }) {
+export function ArrowRightIcon({ className = "h-4 w-4" }:{className?: string }) {
     return (
         <svg 
            viewBox="0 0 24 24"

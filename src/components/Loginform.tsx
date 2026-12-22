@@ -1,10 +1,21 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, CircleAlert } from 'lucide-react';
-import { getAdminRedirectRoute } from '../lib/routes';
-import { login } from '../api/auth';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  Loader2,
+  CircleAlert,
+} from "lucide-react";
+import { getApiError } from "../lib/apiErrorHandler";
+import { getAdminRedirectRoute } from "../lib/routes";
+import { setSession } from "../lib/session";
+import { ExecuteLogin } from "../services/login";
 
 interface LoginFormProps {
   redirectTo?: string;
@@ -14,8 +25,8 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
   const router = useRouter();
   const targetRoute = redirectTo ?? getAdminRedirectRoute();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -26,20 +37,20 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
     const trimmedEmail = email.trim();
 
     if (!trimmedEmail) {
-      return 'Informe o seu e-mail corporativo.';
+      return "Informe o seu e-mail corporativo.";
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(trimmedEmail)) {
-      return 'Digite um endereço de e-mail válido.';
+      return "Digite um endereço de e-mail válido.";
     }
 
     if (!password) {
-      return 'Informe a sua senha.';
+      return "Informe a sua senha.";
     }
 
     if (password.length < 6) {
-      return 'A senha deve ter pelo menos 6 caracteres.';
+      return "A senha deve ter pelo menos 6 caracteres.";
     }
 
     return null;
@@ -58,12 +69,33 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
     setIsLoading(true);
 
     try {
-      await login(email.trim(), password);
+      const loginData = {
+        email: email.trim(),
+        password,
+      };
 
+      const response = await ExecuteLogin(loginData);
+      setSession({ token: response.accessToken });
+      toast.success("Login realizado com sucesso!");
       router.push(targetRoute);
-      router.refresh();
-    } catch {
-      setErrorMessage('Não foi possível autenticar. Verifique suas credenciais e tente novamente.');
+    } catch (error) {
+      const apiError = getApiError(error);
+
+      // No login, 401 é credencial errada, não sessão expirada
+      toast.error(
+        apiError.status === 401
+          ? "E-mail ou senha incorretos."
+          : apiError.message,
+      );
+
+      // Detalhes para debug, sem originalError: ele contém a senha enviada
+      console.error("Erro ao fazer login:", {
+        type: apiError.type,
+        status: apiError.status,
+        code: apiError.code,
+        source: apiError.source,
+      });
+    } finally {
       setIsLoading(false);
     }
   };
@@ -77,7 +109,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
           className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm"
         >
           <CircleAlert className="w-4 h-4 mt-0.5 shrink-0 text-red-600" />
-          <span>{errorMessage}</span>
+            <span>{errorMessage}</span>
         </div>
       )}
 
@@ -133,7 +165,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
           <input
             id="password"
             name="password"
-            type={showPassword ? 'text' : 'password'}
+            type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             disabled={isLoading}
             value={password}
@@ -148,10 +180,14 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
             type="button"
             disabled={isLoading}
             onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+            aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
             className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 disabled:opacity-50"
           >
-            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showPassword ? (
+              <EyeOff className="w-4 h-4" />
+            ) : (
+              <Eye className="w-4 h-4" />
+            )}
           </button>
         </div>
       </div>
