@@ -75,7 +75,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
       };
 
       const response = await ExecuteLogin(loginData);
-      setSession(response.accessToken);
+      setSession({ token: response.accessToken });
       toast.success("Login realizado com sucesso!");
       router.push(targetRoute);
     } catch (error) {

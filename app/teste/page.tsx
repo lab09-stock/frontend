@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/src/components/ui/Button";
-import { Input } from "@/src/components/ui/Input";
-import { Card } from "@/src/components/ui/Card";
-import { Modal } from "@/src/components/ui/Modal";
-import { Loading } from "@/src/components/ui/Loading";
-import { Toast } from "@/src/components/ui/Toast";
-import { ArrowRightIcon } from "@/src/components/ui/ArrowRightIcon";
-import { PlusIcon } from "@/src/components/ui/PlusIcon";
-import { CheckIcon } from "@/src/components/ui/CheckIcon";
+import { Button } from "../../src/components/ui/Button";
+import { Input } from "../../src/components/ui/Input";
+import { Card } from "../../src/components/ui/Card";
+import { Modal } from "../../src/components/ui/Modal";
+import { Loading } from "../../src/components/ui/Loading";
+import { Toast } from "../../src/components/ui/Toast";
+import { ArrowRightIcon } from "../../src/components/ui/ArrowRightIcon";
+import { PlusIcon } from "../../src/components/ui/PlusIcon";
+import { CheckIcon } from "../../src/components/ui/CheckIcon";
 
 // Página que mostra os componentes do design do StockFlow.
 export default function Teste() {
