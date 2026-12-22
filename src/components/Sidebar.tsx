@@ -7,7 +7,7 @@ import { LayoutDashboard, Archive, Shapes, ArrowLeftRight } from "lucide-react";
 
 const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/produtos", label: "Produtos", icon: Archive },
+  { href: "/products", label: "Produtos", icon: Archive },
   { href: "/categorias", label: "Categorias", icon: Shapes },
   { href: "/movimentacoes", label: "Movimentações", icon: ArrowLeftRight },
 ];

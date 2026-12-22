@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, CircleAlert } from 'lucide-react';
 import { getAdminRedirectRoute } from '../lib/routes';
+import { login } from '../api/auth';
 
 interface LoginFormProps {
   redirectTo?: string;
@@ -57,8 +58,7 @@ export default function LoginForm({ redirectTo }: LoginFormProps) {
     setIsLoading(true);
 
     try {
-      // TODO: Substituir pela chamada real em src/api/auth.ts e persistência em src/lib/session.ts
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      await login(email.trim(), password);
 
       router.push(targetRoute);
       router.refresh();
