@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useParams } from "next/navigation";
 import { ProductForm } from "@/src/components/ProductForm";
 import { updateProduct, deactivateProduct } from "@/src/api/products";
@@ -14,7 +15,16 @@ const mockProduct: ProductInput = {
   minimumStock: 10,
 };
 
+// useParams needs Suspense: the id is only known when the page is opened
 export default function EditProductPage() {
+  return (
+    <Suspense fallback={<p>Carregando...</p>}>
+      <EditProduct />
+    </Suspense>
+  );
+}
+
+function EditProduct() {
   // reads the id from the url: /products/1/edit -> id = 1
   const params = useParams();
   const id = Number(params.id);
