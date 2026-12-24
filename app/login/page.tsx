@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import LoginForm from '../../src/components/Loginform';
 
 export default function LoginPage() {
@@ -36,6 +37,16 @@ export default function LoginPage() {
           </div>
 
           <LoginForm />
+
+          <p className="mt-6 text-center text-sm text-slate-500">
+            Não tem uma conta?{" "}
+            <Link
+              href="/register"
+              className="font-medium text-blue-600 hover:text-blue-700 transition-colors"
+            >
+              Criar conta
+            </Link>
+          </p>
         </div>
       </section>
     </main>
