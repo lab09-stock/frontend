@@ -10,6 +10,7 @@ type ModalProps = {
   children: ReactNode;
   confirmLabel?: string;
   onConfirm?: () => void;
+  loading?: boolean; // blocks the modal while the request is running
 };
 
 const overlayStyles =
@@ -23,11 +24,12 @@ export function Modal({
   children,
   confirmLabel = "Confirmar",
   onConfirm,
+  loading = false,
 }: ModalProps) {
   if (!open) return null;
 
   return (
-    <div className={overlayStyles} onClick={onClose}>
+    <div className={overlayStyles} onClick={loading ? undefined : onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -39,10 +41,10 @@ export function Modal({
         <div className="mt-3 text-sm text-gray-600">{children}</div>
         {/* Button bellow, right */}
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" disabled={loading} onClick={onClose}>
             Cancelar
           </Button>
-          <Button onClick={onConfirm}>
+          <Button disabled={loading} onClick={onConfirm}>
             <CheckIcon />
             {confirmLabel}
           </Button>
