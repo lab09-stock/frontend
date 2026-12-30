@@ -30,7 +30,7 @@ export function WeeklyFlowChart({ data, updatedAt }: WeeklyFlowChartProps) {
             Entradas e saídas dos últimos sete dias
           </h2>
           <p className="text-sm text-gray-600">
-            Volume diário de unidades movimentadas (Seg – Dom)
+            Volume diário de unidades movimentadas
           </p>
         </div>
 

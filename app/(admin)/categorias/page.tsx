@@ -10,8 +10,8 @@ import { Loading } from "@/src/components/ui/Loading";
 import { Modal } from "@/src/components/ui/Modal";
 import { PlusIcon } from "@/src/components/ui/PlusIcon";
 import { WideCard } from "@/src/components/ui/WideCard";
-import { getApiError } from "@/src/lib/apiErrorHandler";
 import { categoryService } from "@/src/services/categories";
+import { getStockErrorMessage } from "@/src/services/stockApi";
 import type { Category, CategoryInput } from "@/src/types/category";
 
 type Dialog =
@@ -37,7 +37,7 @@ export default function CategoriesPage() {
         if (active) setCategories(data);
       })
       .catch((error) => {
-        if (active) setLoadError(getApiError(error).message);
+        if (active) setLoadError(getStockErrorMessage(error));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -66,7 +66,7 @@ export default function CategoriesPage() {
       toast.success(successMessage);
       closeDialog();
     } catch (error) {
-      toast.error(getApiError(error).message);
+      toast.error(getStockErrorMessage(error));
     } finally {
       savingRef.current = false;
       setSaving(false);

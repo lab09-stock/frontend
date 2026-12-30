@@ -10,7 +10,6 @@ export type DashboardSummary = {
   totalProducts: number;
   newProductsThisMonth: number;
   totalUnits: number;
-  capacityPercent: number;
   lowStock: number;
   outOfStock: number;
   weeklyFlow: DailyFlow[];

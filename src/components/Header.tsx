@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
+import { LogOut } from "lucide-react";
 import { getApiError } from "@/src/lib/apiErrorHandler";
-import { clearSession } from "@/src/lib/session";
+import { executeLogout } from "@/src/services/logout";
 import { getMe, type User } from "@/src/services/me";
 
 const roleLabels: Record<string, string> = {
@@ -22,6 +23,7 @@ const initials = (name: string) =>
 
 export default function Header() {
   const [user, setUser] = useState<User | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -32,16 +34,8 @@ export default function Header() {
         if (active) setUser(data);
       })
       .catch((error) => {
-        if (!active) return;
-
-        const apiError = getApiError(error);
-        toast.error(apiError.message);
-
-        // Token inválido ou expirado: volta para o login
-        if (apiError.status === 401) {
-          clearSession();
-          router.push("/login");
-        }
+        // Sessão encerrada (401) já é tratada em withAuth
+        if (active) toast.error(getApiError(error).message);
       });
 
     // Limpa ao sair, para não mostrar o usuário anterior ao próximo
@@ -49,10 +43,17 @@ export default function Header() {
       active = false;
       setUser(null);
     };
-  }, [router]);
+  }, []);
+
+  async function handleLogout() {
+    setLeaving(true);
+    await executeLogout();
+    router.replace("/login");
+    setLeaving(false);
+  }
 
   return (
-    <header className="flex h-16 items-center justify-end border-b border-gray-200 bg-white px-6 text-black">
+    <header className="flex h-16 items-center justify-end gap-4 border-b border-gray-200 bg-white px-6 text-black">
       {user && (
         <div className="flex items-center gap-3">
           <div className="text-right leading-tight">
@@ -64,6 +65,15 @@ export default function Header() {
           </div>
         </div>
       )}
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={leaving}
+        className="flex items-center gap-1.5 text-sm text-gray-600 transition-colors hover:text-red-600 disabled:opacity-50"
+      >
+        <LogOut size={16} />
+        Sair
+      </button>
     </header>
   );
 }

@@ -9,7 +9,8 @@ import { Input } from "./ui/Input";
 import { Select } from "./ui/Select";
 import { Textarea } from "./ui/Textarea";
 import { WideCard } from "./ui/WideCard";
-import type { MovementType, StockProduct } from "../types/movement";
+import type { MovementType } from "../types/movement";
+import type { Product } from "../types/product";
 
 export type MovementDraft = {
   productId: string;
@@ -20,9 +21,10 @@ export type MovementDraft = {
 };
 
 type MovementFormProps = {
-  products: StockProduct[];
+  products: Product[];
   draft: MovementDraft;
   error: string;
+  saving: boolean;
   onChange: (changes: Partial<MovementDraft>) => void;
   onSubmit: () => void;
   onCancel: () => void;
@@ -32,6 +34,7 @@ export function MovementForm({
   products,
   draft,
   error,
+  saving,
   onChange,
   onSubmit,
   onCancel,
@@ -91,11 +94,21 @@ export function MovementForm({
         />
 
         <div className="flex justify-end gap-4 pt-2">
-          <Button variant="secondary" className="px-6 py-3" onClick={onCancel}>
+          <Button
+            variant="secondary"
+            className="px-6 py-3"
+            disabled={saving}
+            onClick={onCancel}
+          >
             Cancelar
           </Button>
-          <Button type="submit" className="px-6 py-3" icon={<CircleCheck size={18} />}>
-            Confirmar movimentação
+          <Button
+            type="submit"
+            className="px-6 py-3"
+            disabled={saving}
+            icon={<CircleCheck size={18} />}
+          >
+            {saving ? "Registrando..." : "Confirmar movimentação"}
           </Button>
         </div>
       </form>

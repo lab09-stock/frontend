@@ -1,12 +1,16 @@
 import stockApi, { type ApiResponse } from "./stockApi";
 import type { Product, ProductInput } from "../types/product";
 
-export async function listProducts() {
+async function fetchProducts(status: "active" | "all") {
   const response = await stockApi.get<ApiResponse<Product[]>>("/products", {
-    params: { status: "all" },
+    params: { status },
   });
   return response.data.data;
 }
+
+export const listProducts = () => fetchProducts("all");
+
+export const listActiveProducts = () => fetchProducts("active");
 
 export async function getProduct(id: string) {
   const response = await stockApi.get<ApiResponse<Product>>(`/products/${id}`);

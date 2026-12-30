@@ -19,13 +19,6 @@ export function DashboardStats({ summary }: { summary: DashboardSummary }) {
         title="Total de unidades em estoque"
         value={formatNumber(summary.totalUnits)}
         icon={<Warehouse size={18} />}
-        badge={
-          <Badge
-            tone="info"
-            className="px-2! text-[10px]!"
-            text={`${summary.capacityPercent}% capacidade`}
-          />
-        }
       />
       <StatCard
         title="Produtos com estoque baixo"

@@ -1,30 +1,17 @@
 import axios from "axios";
 import { getApiError } from "../lib/apiErrorHandler";
-import { clearSession, getToken } from "../lib/session";
+import { withAuth } from "./authClient";
 
 // API Node (produtos, categorias e movimentações)
-const stockApi = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_STOCK_API_URL || "http://localhost:3001/api",
-  timeout: 15000,
-});
+const stockApi = withAuth(
+  axios.create({
+    baseURL: process.env.NEXT_PUBLIC_STOCK_API_URL || "http://localhost:3001/api",
+    timeout: 15000,
+  }),
+);
 
 // Toda resposta de sucesso vem neste formato
 export type ApiResponse<T> = { success: true; message?: string; data: T };
-
-stockApi.interceptors.request.use((config) => {
-  const token = getToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
-
-stockApi.interceptors.response.use(undefined, (error) => {
-  // Token ausente ou vencido: volta para o login
-  if (axios.isAxiosError(error) && error.response?.status === 401) {
-    clearSession();
-    window.location.assign("/login?expired=1");
-  }
-  return Promise.reject(error);
-});
 
 type StockErrorBody = {
   error?: { message?: string; details?: Array<{ message: string }> };

@@ -1,10 +1,10 @@
 import { Archive } from "lucide-react";
 import { WideCard } from "./ui/WideCard";
 import { formatNumber } from "../lib/format";
-import type { StockProduct } from "../types/movement";
+import type { Product } from "../types/product";
 
 type CurrentStockPanelProps = {
-  product: StockProduct;
+  product: Product;
   nextStock: number;
 };
 
@@ -12,7 +12,9 @@ export function CurrentStockPanel({
   product,
   nextStock,
 }: CurrentStockPanelProps) {
-  const percent = Math.min(Math.max(nextStock / product.capacity, 0), 1) * 100;
+  // A barra compara o saldo com o maior valor entre estoque atual, saldo e mínimo
+  const scale = Math.max(product.stock, nextStock, product.minStock, 1);
+  const percent = (Math.max(nextStock, 0) / scale) * 100;
 
   return (
     <WideCard className="relative flex flex-col gap-4 overflow-hidden">
@@ -26,7 +28,7 @@ export function CurrentStockPanel({
         </p>
         <h2 className="text-lg font-semibold">{product.name}</h2>
         <p className="text-xs text-gray-600">
-          {product.sku} • {product.category}
+          {product.sku} • {product.category.name}
         </p>
       </div>
 

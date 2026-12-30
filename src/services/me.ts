@@ -1,5 +1,6 @@
+import axios from "axios";
 import api from "./api";
-import { getToken } from "../lib/session";
+import { withAuth } from "./authClient";
 
 export interface User {
   name: string;
@@ -7,11 +8,12 @@ export interface User {
   role: string;
 }
 
+const sessionApi = withAuth(
+  axios.create({ baseURL: api.defaults.baseURL, timeout: api.defaults.timeout }),
+);
 
 export async function getMe() {
-  const response = await api.get<User>("/auth/me", {
-    headers: { Authorization: `Bearer ${getToken()}` },
-  });
+  const response = await sessionApi.get<User>("/auth/me");
 
   return response.data;
 }

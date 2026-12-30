@@ -1,14 +1,8 @@
 import Link from "next/link";
+import { MovementsTable } from "./MovementsTable";
 import { ArrowRightIcon } from "./ui/ArrowRightIcon";
-import { Badge } from "./ui/Badge";
 import { WideCard } from "./ui/WideCard";
-import { formatDateTime } from "../lib/format";
 import type { Movement } from "../types/movement";
-
-const typeConfig = {
-  in: { label: "Entrada", tone: "info", sign: "+" },
-  out: { label: "Saída", tone: "warning", sign: "-" },
-} as const;
 
 export function RecentMovementsTable({ movements }: { movements: Movement[] }) {
   return (
@@ -28,42 +22,7 @@ export function RecentMovementsTable({ movements }: { movements: Movement[] }) {
         </Link>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm whitespace-nowrap">
-          <thead>
-            <tr className="bg-gray-100 text-xs font-semibold uppercase text-gray-600">
-              <th className="rounded-l-lg px-2 py-3 text-left">Produto</th>
-              <th className="px-2 py-3 text-left">Tipo</th>
-              <th className="px-2 py-3 text-right">Qtd</th>
-              <th className="rounded-r-lg px-2 py-3 text-left">Data</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {movements.map((movement) => {
-              const { label, tone, sign } = typeConfig[movement.type];
-
-              return (
-                <tr key={movement.id}>
-                  <td className="max-w-28 truncate px-2 py-3 text-xs font-medium">
-                    {movement.productName}
-                  </td>
-                  <td className="px-2 py-3">
-                    <Badge tone={tone} dot text={label} />
-                  </td>
-                  <td className="px-2 py-3 text-right font-semibold">
-                    {sign}
-                    {movement.quantity}
-                  </td>
-                  <td className="px-2 py-3 text-xs text-gray-600">
-                    {formatDateTime(movement.date)}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <MovementsTable movements={movements} />
     </WideCard>
   );
 }

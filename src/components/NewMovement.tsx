@@ -2,14 +2,23 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 import { BestPracticesCard } from "./BestPracticesCard";
 import { CurrentStockPanel } from "./CurrentStockPanel";
 import { MovementForm, type MovementDraft } from "./MovementForm";
 import { createMovement } from "../services/movements";
-import type { StockProduct } from "../types/movement";
+import { getStockErrorMessage } from "../services/stockApi";
+import type { Product } from "../types/product";
+
+const emptyDraft: Omit<MovementDraft, "productId"> = {
+  type: "in",
+  quantity: "",
+  reason: "",
+  note: "",
+};
 
 type NewMovementProps = {
-  products: StockProduct[];
+  products: Product[];
 };
 
 function getQuantityError(quantity: number, draft: MovementDraft, stock: number) {
@@ -25,12 +34,10 @@ function getQuantityError(quantity: number, draft: MovementDraft, stock: number)
 export function NewMovement({ products }: NewMovementProps) {
   const router = useRouter();
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState<MovementDraft>({
     productId: products[0].id,
-    type: "in",
-    quantity: "",
-    reason: "",
-    note: "",
+    ...emptyDraft,
   });
 
   const product =
@@ -39,17 +46,29 @@ export function NewMovement({ products }: NewMovementProps) {
   const error = getQuantityError(quantity, draft, product.stock);
   const delta = draft.type === "in" ? quantity : -quantity;
 
-  function handleSubmit() {
+  async function handleSubmit() {
     setSubmitted(true);
-    if (error) return;
+    if (error || saving) return;
 
-    createMovement({
-      productId: product.id,
-      type: draft.type,
-      quantity,
-      reason: draft.reason || undefined,
-      note: draft.note.trim() || undefined,
-    });
+    setSaving(true);
+    try {
+      await createMovement({
+        productId: product.id,
+        type: draft.type,
+        quantity,
+        reason: draft.reason || undefined,
+        note: draft.note.trim() || undefined,
+      });
+      toast.success("Movimentação registrada com sucesso");
+      // O Next mantém a página em memória: limpa para a próxima movimentação
+      setDraft({ productId: product.id, ...emptyDraft });
+      setSubmitted(false);
+      router.push("/movimentacoes");
+    } catch (reason) {
+      toast.error(getStockErrorMessage(reason));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -58,6 +77,7 @@ export function NewMovement({ products }: NewMovementProps) {
         products={products}
         draft={draft}
         error={submitted || draft.quantity ? error : ""}
+        saving={saving}
         onChange={(changes) => setDraft((prev) => ({ ...prev, ...changes }))}
         onSubmit={handleSubmit}
         onCancel={() => router.push("/dashboard")}

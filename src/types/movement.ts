@@ -3,8 +3,11 @@ export type MovementType = "in" | "out";
 export type Movement = {
   id: string;
   productName: string;
+  productSku: string;
   type: MovementType;
   quantity: number;
+  reason: string | null;
+  note: string | null;
   date: string;
 };
 
@@ -14,13 +17,4 @@ export type MovementInput = {
   quantity: number;
   reason?: string;
   note?: string;
-};
-
-export type StockProduct = {
-  id: string;
-  name: string;
-  sku: string;
-  category: string;
-  stock: number;
-  capacity: number;
 };

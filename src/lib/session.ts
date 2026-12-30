@@ -1,7 +1,8 @@
 export const ACCESS_TOKEN_COOKIE = "token";
 export const REFRESH_TOKEN_COOKIE = "refreshToken";
 
-const ACCESS_TOKEN_MAX_AGE = 60 * 60; // 1 hora
+// O JWT vence antes e é renovado; o cookie dura o mesmo que o refresh token.
+const ACCESS_TOKEN_MAX_AGE = 60 * 60 * 24 * 7; // 7 dias
 const REFRESH_TOKEN_MAX_AGE = 60 * 60 * 24 * 7; // 7 dias
 
 // A API guarda o refresh token em cookie HttpOnly.
