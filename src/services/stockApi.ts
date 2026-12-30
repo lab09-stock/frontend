@@ -17,8 +17,19 @@ type StockErrorBody = {
   error?: { message?: string; details?: Array<{ message: string }> };
 };
 
+/** A API ainda não tem a rota chamada (diferente de um registro não encontrado). */
+export function isMissingRoute(error: unknown): boolean {
+  return (
+    axios.isAxiosError<StockErrorBody>(error) &&
+    error.response?.status === 404 &&
+    Boolean(error.response.data?.error?.message?.startsWith("Rota não encontrada"))
+  );
+}
+
 /** Mensagem para mostrar ao usuário: a da API, quando houver. */
 export function getStockErrorMessage(error: unknown): string {
+  if (isMissingRoute(error)) return "Esta função ainda não está disponível no servidor.";
+
   if (axios.isAxiosError<StockErrorBody>(error)) {
     const body = error.response?.data?.error;
     const message = body?.details?.[0]?.message ?? body?.message;

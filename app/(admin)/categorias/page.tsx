@@ -11,6 +11,7 @@ import { Modal } from "@/src/components/ui/Modal";
 import { PlusIcon } from "@/src/components/ui/PlusIcon";
 import { WideCard } from "@/src/components/ui/WideCard";
 import { categoryService } from "@/src/services/categories";
+import { listProducts } from "@/src/services/products";
 import { getStockErrorMessage } from "@/src/services/stockApi";
 import type { Category, CategoryInput } from "@/src/types/category";
 
@@ -55,14 +56,14 @@ export default function CategoriesPage() {
   const openCreate = () => setDialog({ type: "form" });
   const closeDialog = () => setDialog(null);
 
-  // Executa a ação do modal aberto: só fecha se der certo
-  async function runAction(action: () => Promise<void>, successMessage: string) {
+  // Executa a ação do modal aberto: só fecha se der certo (false = recusada)
+  async function runAction(action: () => Promise<void | false>, successMessage: string) {
     if (savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
 
     try {
-      await action();
+      if ((await action()) === false) return;
       toast.success(successMessage);
       closeDialog();
     } catch (error) {
@@ -73,20 +74,43 @@ export default function CategoriesPage() {
     }
   }
 
-  const handleCreate = (data: CategoryInput) =>
+  // A API responde só "erro interno" para nome repetido: confere antes de enviar
+  function isNameTaken(name: string, ignoredId?: string) {
+    const taken = categories.some(
+      (item) => item.id !== ignoredId && item.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (taken) toast.error("Já existe uma categoria com este nome");
+    return taken;
+  }
+
+  function handleCreate(data: CategoryInput) {
+    if (isNameTaken(data.name)) return;
+
     runAction(async () => {
       const created = await categoryService.create(data);
       setCategories((prev) => [...prev, created]);
     }, "Categoria cadastrada com sucesso");
+  }
 
-  const handleUpdate = (id: string, data: CategoryInput) =>
+  function handleUpdate({ id, name }: Category, data: CategoryInput) {
+    // A API recusa salvar com o mesmo nome
+    if (data.name === name) return closeDialog();
+    if (isNameTaken(data.name, id)) return;
+
     runAction(async () => {
       const updated = await categoryService.update(id, data);
       setCategories((prev) => prev.map((item) => (item.id === id ? updated : item)));
     }, "Categoria atualizada com sucesso");
+  }
 
   const handleDelete = (id: string) =>
     runAction(async () => {
+      // Mesma situação: a API não diz o motivo da recusa
+      const products = await listProducts();
+      if (products.some((product) => product.category.id === id)) {
+        toast.error("Não é possível excluir uma categoria que possui produtos");
+        return false;
+      }
       await categoryService.remove(id);
       setCategories((prev) => prev.filter((item) => item.id !== id));
     }, "Categoria excluída com sucesso");
@@ -162,7 +186,7 @@ export default function CategoriesPage() {
           saving={saving}
           onClose={closeDialog}
           onSave={(data) =>
-            dialog.category ? handleUpdate(dialog.category.id, data) : handleCreate(data)
+            dialog.category ? handleUpdate(dialog.category, data) : handleCreate(data)
           }
         />
       )}

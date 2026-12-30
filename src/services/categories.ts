@@ -15,18 +15,20 @@ export const categoryService: CategoryService = {
     return response.data.data;
   },
 
+  // A API ainda não tem esta rota
   async create(data) {
     const response = await stockApi.post<ApiResponse<Category>>("/categories", data);
     return response.data.data;
   },
 
   async update(id, data) {
-    const response = await stockApi.patch<ApiResponse<Category>>(`/categories/${id}`, data);
-    return response.data.data;
+    await stockApi.patch(`/categories/${id}`, data);
+    return { id, ...data };
   },
 
   async remove(id) {
-    await stockApi.delete(`/categories/${id}`);
+    // A API exclui com PUT, sem corpo
+    await stockApi.put(`/categories/${id}`);
   },
 };
 

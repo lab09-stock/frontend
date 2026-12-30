@@ -11,6 +11,7 @@ export type Product = {
   stockLevel: StockLevel;
   active: boolean;
   category: { id: string; name: string };
+  createdAt: string;
 };
 
 // Dados que o formulário envia (cadastro e edição). O estoque não é editável.

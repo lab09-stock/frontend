@@ -12,7 +12,7 @@ export type DashboardSummary = {
   totalUnits: number;
   lowStock: number;
   outOfStock: number;
-  weeklyFlow: DailyFlow[];
-  recentMovements: Movement[];
+  // null enquanto a API não tiver movimentações
+  movements: { weeklyFlow: DailyFlow[]; recent: Movement[] } | null;
   updatedAt: string;
 };
