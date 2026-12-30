@@ -6,6 +6,9 @@ import { toast } from "react-toastify";
 import { getApiError } from "@/src/lib/apiErrorHandler";
 import { clearSession } from "@/src/lib/session";
 import { getMe, type User } from "@/src/services/me";
+import { ExecuteLogout } from "../services/logout";
+import { Button } from "@/src/components/ui/Button";
+import { LogOut } from "lucide-react";
 
 const roleLabels: Record<string, string> = {
   MANAGER: "Gerente",
@@ -51,6 +54,18 @@ export default function Header() {
     };
   }, [router]);
 
+  async function handleLogout() {
+    try {
+      await ExecuteLogout();
+    } catch {
+      console.error("Sessao nao encerrada");
+    } finally {
+      clearSession();
+      toast.success("Voce saiu do Sistema");
+      router.push("/login");
+    }
+  }
+
   return (
     <header className="flex h-16 items-center justify-end border-b border-gray-200 bg-white px-6 text-black">
       {user && (
@@ -64,6 +79,14 @@ export default function Header() {
           </div>
         </div>
       )}
+      <Button
+        variant="primary"
+        className="ml-4 px-5 py-2.5"
+        onClick={handleLogout}
+        icon={<LogOut size={24} />}
+      >
+        Sair do Sistema
+      </Button>
     </header>
   );
 }
