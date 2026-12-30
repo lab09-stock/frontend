@@ -31,6 +31,9 @@ async function refreshInTurn(rejected?: string): Promise<void> {
   return turn;
 }
 
+/** Troca o token atual por um novo, com os dados do usuário atualizados. */
+export const renewToken = () => refreshInTurn(bearer(getToken()));
+
 // Várias requisições podem falhar juntas: só a primeira redireciona
 let sessionEnded = false;
 

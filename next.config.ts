@@ -11,7 +11,10 @@ const nextConfig: NextConfig = {
     proxyTimeout: 60_000,
   },
   async rewrites() {
-    return [{ source: "/auth/:path*", destination: `${AUTH_API_URL}/auth/:path*` }];
+    return [
+      { source: "/auth/:path*", destination: `${AUTH_API_URL}/auth/:path*` },
+      { source: "/users/:path*", destination: `${AUTH_API_URL}/users/:path*` },
+    ];
   },
   cacheComponents: true,
   partialPrefetching: true,

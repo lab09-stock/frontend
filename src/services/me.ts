@@ -8,7 +8,13 @@ export interface User {
   role: string;
 }
 
-const sessionApi = withAuth(
+export const roleLabels: Record<string, string> = {
+  MANAGER: "Gerente",
+  OPERATOR: "Operador",
+};
+
+// API de autenticação com o token do usuário logado
+export const sessionApi = withAuth(
   axios.create({ baseURL: api.defaults.baseURL, timeout: api.defaults.timeout }),
 );
 

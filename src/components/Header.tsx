@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { LogOut } from "lucide-react";
 import { getApiError } from "@/src/lib/apiErrorHandler";
 import { executeLogout } from "@/src/services/logout";
-import { getMe, type User } from "@/src/services/me";
-
-const roleLabels: Record<string, string> = {
-  MANAGER: "Gerente",
-  OPERATOR: "Operador",
-};
+import { getMe, roleLabels, type User } from "@/src/services/me";
+import { PROFILE_UPDATED_EVENT } from "@/src/services/profile";
 
 const initials = (name: string) =>
   name
@@ -29,18 +26,23 @@ export default function Header() {
   useEffect(() => {
     let active = true;
 
-    getMe()
-      .then((data) => {
-        if (active) setUser(data);
-      })
-      .catch((error) => {
-        // Sessão encerrada (401) já é tratada em withAuth
-        if (active) toast.error(getApiError(error).message);
-      });
+    const loadUser = () =>
+      getMe()
+        .then((data) => {
+          if (active) setUser(data);
+        })
+        .catch((error) => {
+          // Sessão encerrada (401) já é tratada em withAuth
+          if (active) toast.error(getApiError(error).message);
+        });
+
+    loadUser();
+    window.addEventListener(PROFILE_UPDATED_EVENT, loadUser);
 
     // Limpa ao sair, para não mostrar o usuário anterior ao próximo
     return () => {
       active = false;
+      window.removeEventListener(PROFILE_UPDATED_EVENT, loadUser);
       setUser(null);
     };
   }, []);
@@ -55,7 +57,11 @@ export default function Header() {
   return (
     <header className="flex h-16 items-center justify-end gap-4 border-b border-gray-200 bg-white px-6 text-black">
       {user && (
-        <div className="flex items-center gap-3">
+        <Link
+          href="/perfil"
+          title="Meu perfil"
+          className="flex items-center gap-3 rounded-lg px-2 py-1 transition-colors hover:bg-gray-100"
+        >
           <div className="text-right leading-tight">
             <p className="text-sm font-medium">{user.name}</p>
             <p className="text-xs">{roleLabels[user.role] ?? user.role}</p>
@@ -63,7 +69,7 @@ export default function Header() {
           <div className="flex size-9 items-center justify-center rounded-full bg-blue-100 text-xs font-medium text-blue-700">
             {initials(user.name)}
           </div>
-        </div>
+        </Link>
       )}
       <button
         type="button"
