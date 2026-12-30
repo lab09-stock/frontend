@@ -1,6 +1,4 @@
-import api from "./api";
 import stockApi, { type ApiResponse } from "./stockApi";
-import { getToken } from "../lib/session";
 import { categoryMock } from "../mocks/categories";
 import type { Category, CategoryInput } from "../types/category";
 
@@ -12,34 +10,30 @@ export interface CategoryService {
 }
 
 // true = dados falsos. Trocar para false quando o backend tiver /categories
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 // TODO: confirmar rotas e campos com o backend
 const CATEGORIES_PATH = "/categories";
 
-const authConfig = () => ({
-  headers: { Authorization: `Bearer ${getToken()}` },
-});
-
 // Os erros são tratados por quem chama, com getApiError
 const categoryApi: CategoryService = {
   async list() {
-    const response = await api.get<Category[]>(CATEGORIES_PATH, authConfig());
-    return response.data;
+    const response = await stockApi.get<ApiResponse<Category[]>>(CATEGORIES_PATH);
+    return response.data.data;
   },
 
   async create(data) {
-    const response = await api.post<Category>(CATEGORIES_PATH, data, authConfig());
-    return response.data;
+    const response = await stockApi.post<ApiResponse<Category>>(CATEGORIES_PATH, data);
+    return response.data.data;
   },
 
   async update(id, data) {
-    const response = await api.put<Category>(`${CATEGORIES_PATH}/${id}`, data, authConfig());
+    const response = await stockApi.patch<Category>(`${CATEGORIES_PATH}/${id}`, data);
     return response.data;
   },
 
   async remove(id) {
-    await api.delete(`${CATEGORIES_PATH}/${id}`, authConfig());
+    await stockApi.put(`${CATEGORIES_PATH}/${id}`);
   },
 };
 
