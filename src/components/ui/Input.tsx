@@ -6,6 +6,7 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string;
   message?: string;
   icon?: ReactNode;
+  suffix?: string;
 };
 
 const baseStyles =
@@ -20,6 +21,7 @@ export function Input({
   error,
   message,
   icon,
+  suffix,
   className = "",
   id,
   required,
@@ -48,9 +50,15 @@ export function Input({
           id={inputId}
           required={required}
           aria-invalid={error ? true : undefined}
-          className={`${baseStyles} ${icon ? "pl-9" : ""} ${error ? errorStyles : normalStyles} ${className}`}
+          className={`${baseStyles} ${icon ? "pl-9" : ""} ${suffix ? "pr-20" : ""} ${error ? errorStyles : normalStyles} ${className}`}
           {...props}
         />
+
+        {suffix && (
+          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-600">
+            {suffix}
+          </span>
+        )}
       </div>
 
       {error && <span className="text-sm text-red-600">{error}</span>}
