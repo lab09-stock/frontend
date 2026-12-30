@@ -4,6 +4,7 @@ import { DashboardStats } from "@/src/components/DashboardStats";
 import { LoadFeedback } from "@/src/components/LoadFeedback";
 import { RecentMovementsTable } from "@/src/components/RecentMovementsTable";
 import { WeeklyFlowChart } from "@/src/components/WeeklyFlowChart";
+import { WideCard } from "@/src/components/ui/WideCard";
 import { useLoad } from "@/src/hooks/useLoad";
 import { getDashboard } from "@/src/services/dashboard";
 
@@ -26,10 +27,23 @@ export default function DashboardPage() {
 
       <DashboardStats summary={summary} />
 
-      <div className="grid gap-6 lg:grid-cols-[10fr_7fr]">
-        <WeeklyFlowChart data={summary.weeklyFlow} updatedAt={summary.updatedAt} />
-        <RecentMovementsTable movements={summary.recentMovements} />
-      </div>
+      {summary.movements ? (
+        <div className="grid gap-6 lg:grid-cols-[10fr_7fr]">
+          <WeeklyFlowChart
+            data={summary.movements.weeklyFlow}
+            updatedAt={summary.updatedAt}
+          />
+          <RecentMovementsTable movements={summary.movements.recent} />
+        </div>
+      ) : (
+        <WideCard>
+          <h2 className="text-lg font-semibold">Movimentações</h2>
+          <p className="text-sm text-gray-600">
+            O fluxo da semana e as últimas movimentações aparecerão aqui quando
+            estiverem disponíveis no servidor.
+          </p>
+        </WideCard>
+      )}
     </div>
   );
 }

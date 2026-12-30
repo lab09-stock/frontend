@@ -27,6 +27,10 @@ export function CategoryFormModal({
       setError("Informe o nome da categoria");
       return;
     }
+    if (trimmedName.length < 3) {
+      setError("Use pelo menos 3 caracteres");
+      return;
+    }
 
     onSave({ name: trimmedName });
   }
