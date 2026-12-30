@@ -1,251 +1,182 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { toast } from "react-toastify";
 import { Input } from "@/src/components/ui/Input";
 import { Select } from "@/src/components/ui/Select";
 import { Button } from "@/src/components/ui/Button";
-import { Modal } from "@/src/components/ui/Modal";
-import { Toast } from "@/src/components/ui/Toast";
-import type { ProductInput } from "@/src/api/products";
-
-// fixed list of categories (no API yet)
-const categories = [
-  { label: "Selecione...", value: "" },
-  { label: "Eletrônicos", value: "electronics" },
-  { label: "Escritório", value: "office" },
-  { label: "Limpeza", value: "cleaning" },
-];
+import { Textarea } from "@/src/components/ui/Textarea";
+import { listCategories } from "@/src/services/categories";
+import { getStockErrorMessage } from "@/src/services/stockApi";
+import type { Category } from "@/src/types/category";
+import type { Product, ProductInput } from "@/src/types/product";
 
 type ProductFormProps = {
-  initialData?: ProductInput; // only in the edit page
+  product?: Product; // só na edição
   onSubmit: (data: ProductInput) => Promise<void>;
-  onDeactivate?: () => Promise<void>; // only in the edit page
+  onCancel: () => void;
 };
 
-export function ProductForm({
-  initialData,
-  onSubmit,
-  onDeactivate,
-}: ProductFormProps) {
-  // if there is initialData, we are editing
-  const isEditing = initialData !== undefined;
+export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
+  const isEditing = product !== undefined;
 
-  // one state for each field (starts with the product data, if editing)
-  const [name, setName] = useState(initialData?.name ?? "");
-  const [sku, setSku] = useState(initialData?.sku ?? "");
-  const [category, setCategory] = useState(initialData?.category ?? "");
-  const [quantity, setQuantity] = useState(
-    initialData ? String(initialData.quantity) : "",
+  const [name, setName] = useState(product?.name ?? "");
+  const [sku, setSku] = useState(product?.sku ?? "");
+  const [categoryId, setCategoryId] = useState(product?.category.id ?? "");
+  const [price, setPrice] = useState(product ? String(product.price) : "");
+  const [minStock, setMinStock] = useState(
+    product ? String(product.minStock) : "",
   );
-  const [minimumStock, setMinimumStock] = useState(
-    initialData ? String(initialData.minimumStock) : "",
-  );
+  const [description, setDescription] = useState(product?.description ?? "");
 
-  // error messages: { name: "Informe o nome", ... }
+  const [categories, setCategories] = useState<Category[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  // true while the request is running
   const [saving, setSaving] = useState(false);
 
-  // false after the product is deactivated
-  const [active, setActive] = useState(true);
+  useEffect(() => {
+    listCategories()
+      .then(setCategories)
+      .catch((error) => toast.error(getStockErrorMessage(error)));
+  }, []);
 
-  // confirmation modal
-  const [modalOpen, setModalOpen] = useState(false);
+  // Mesmas regras da API
+  function validate() {
+    const found: Record<string, string> = {};
 
-  // toast (success or error message at the top right)
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState("");
-  const [toastType, setToastType] = useState<"success" | "error">("success");
+    if (!name.trim()) found.name = "Informe o nome";
+    if (!sku.trim()) found.sku = "Informe o SKU";
+    if (!categoryId) found.categoryId = "Escolha uma categoria";
+    if (!(Number(price) > 0)) found.price = "Informe um preço maior que 0";
+    if (!/^\d+$/.test(minStock)) {
+      found.minStock = "Informe um número inteiro igual ou maior que 0";
+    }
 
-  function showToast(message: string, type: "success" | "error") {
-    setToastMessage(message);
-    setToastType(type);
-    setToastOpen(true);
+    return found;
   }
 
-  // runs when the user clicks the submit button
   async function handleSubmit(e: FormEvent) {
-    e.preventDefault(); // stops the page from reloading
+    e.preventDefault();
 
-    // check required fields
-    const newErrors: Record<string, string> = {};
-
-    if (name.trim() === "") newErrors.name = "Informe o nome";
-    if (sku.trim() === "") newErrors.sku = "Informe o SKU";
-    if (category === "") newErrors.category = "Escolha uma categoria";
-
-    // empty or negative is not allowed
-    if (quantity === "" || Number(quantity) < 0) {
-      newErrors.quantity = "Informe um valor igual ou maior que 0";
-    }
-    if (minimumStock === "" || Number(minimumStock) < 0) {
-      newErrors.minimumStock = "Informe um valor igual ou maior que 0";
-    }
-
-    setErrors(newErrors);
-
-    // if there is any error, stop here
-    if (Object.keys(newErrors).length > 0) {
-      showToast("Corrija os campos em vermelho", "error");
-      return;
-    }
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
 
     setSaving(true);
-
     try {
-      // the page decides what to call (create or update)
       await onSubmit({
         name: name.trim(),
         sku: sku.trim(),
-        category,
-        quantity: Number(quantity),
-        minimumStock: Number(minimumStock),
+        categoryId,
+        price: Number(price),
+        minStock: Number(minStock),
+        description: description.trim(),
       });
 
-      if (isEditing) {
-        showToast("Produto atualizado com sucesso", "success");
-      } else {
-        showToast("Produto cadastrado com sucesso", "success");
-
-        // clean the form (only when creating)
+      // O Next mantém a página em memória: o próximo cadastro começa vazio
+      if (!isEditing) {
         setName("");
         setSku("");
-        setCategory("");
-        setQuantity("");
-        setMinimumStock("");
+        setCategoryId("");
+        setPrice("");
+        setMinStock("");
+        setDescription("");
       }
-    } catch {
-      showToast("Erro ao salvar o produto", "error");
-    }
-
-    setSaving(false);
-  }
-
-  // runs when the user confirms in the modal
-  async function handleDeactivate() {
-    setModalOpen(false);
-
-    if (!onDeactivate) return;
-
-    try {
-      await onDeactivate();
-      setActive(false);
-      showToast("Produto desativado", "error");
-    } catch {
-      showToast("Erro ao desativar o produto", "error");
+    } catch (error) {
+      toast.error(getStockErrorMessage(error));
+    } finally {
+      setSaving(false);
     }
   }
 
   return (
-    <>
-      {!active && (
-        <p className="mb-4 text-sm font-medium text-red-600">
-          Este produto está desativado.
-        </p>
-      )}
-
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="flex max-w-xl flex-col gap-4"
-      >
-        <Input
-          label="Nome"
-          required
-          disabled={!active}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={errors.name}
-        />
-
-        <Input
-          label="SKU"
-          required
-          disabled={!active}
-          value={sku}
-          onChange={(e) => setSku(e.target.value)}
-          error={errors.sku}
-        />
-
-        {/* Select has no label/error props, so we add them here */}
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="category" className="text-sm font-medium text-gray-900">
-            Categoria <span className="text-red-600">*</span>
-          </label>
-          <Select
-            id="category"
-            options={categories}
-            disabled={!active}
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          />
-          {errors.category && (
-            <span className="text-sm text-red-600">{errors.category}</span>
-          )}
-        </div>
-
-        <Input
-          label="Quantidade"
-          type="number"
-          min={0}
-          required
-          disabled={!active}
-          value={quantity}
-          onChange={(e) => setQuantity(e.target.value)}
-          error={errors.quantity}
-        />
-
-        <Input
-          label="Estoque mínimo"
-          type="number"
-          min={0}
-          required
-          disabled={!active}
-          value={minimumStock}
-          onChange={(e) => setMinimumStock(e.target.value)}
-          error={errors.minimumStock}
-        />
-
-        <div className="flex gap-3">
-          <Button type="submit" disabled={saving || !active}>
-            {saving
-              ? "Salvando..."
-              : isEditing
-                ? "Salvar alterações"
-                : "Cadastrar Produto"}
-          </Button>
-
-          {/* only in the edit page */}
-          {isEditing && onDeactivate && (
-            <Button
-              variant="secondary"
-              disabled={saving || !active}
-              onClick={() => setModalOpen(true)}
-            >
-              Desativar produto
-            </Button>
-          )}
-        </div>
-      </form>
-
-      <Modal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title="Desativar produto"
-        confirmLabel="Desativar"
-        onConfirm={handleDeactivate}
-      >
-        Tem certeza que quer desativar este produto?
-      </Modal>
-
-      <Toast
-        open={toastOpen}
-        onClose={() => setToastOpen(false)}
-        message={toastMessage}
-        type={toastType}
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex max-w-xl flex-col gap-4"
+    >
+      <Input
+        label="Nome"
+        required
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        error={errors.name}
       />
-    </>
+
+      <Input
+        label="SKU"
+        required
+        value={sku}
+        onChange={(e) => setSku(e.target.value)}
+        error={errors.sku}
+      />
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="category" className="text-sm font-medium text-gray-900">
+          Categoria <span className="text-red-600">*</span>
+        </label>
+        <Select
+          id="category"
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          options={[
+            { label: "Selecione...", value: "" },
+            ...categories.map((c) => ({ label: c.name, value: c.id })),
+          ]}
+        />
+        {errors.categoryId && (
+          <span className="text-sm text-red-600">{errors.categoryId}</span>
+        )}
+      </div>
+
+      <Input
+        label="Preço (R$)"
+        type="number"
+        min={0}
+        step="0.01"
+        required
+        value={price}
+        onChange={(e) => setPrice(e.target.value)}
+        error={errors.price}
+      />
+
+      <Input
+        label="Estoque mínimo"
+        type="number"
+        min={0}
+        required
+        value={minStock}
+        onChange={(e) => setMinStock(e.target.value)}
+        error={errors.minStock}
+      />
+
+      <Textarea
+        label="Descrição"
+        rows={3}
+        maxLength={500}
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+      />
+
+      <p className="text-xs text-gray-600">
+        {isEditing
+          ? `Estoque atual: ${product.stock}. `
+          : "O produto começa com estoque 0. "}
+        A quantidade só muda por movimentações.
+      </p>
+
+      <div className="flex gap-3">
+        <Button type="submit" disabled={saving}>
+          {saving
+            ? "Salvando..."
+            : isEditing
+              ? "Salvar alterações"
+              : "Cadastrar Produto"}
+        </Button>
+        <Button variant="secondary" disabled={saving} onClick={onCancel}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Eye, Pencil, Ban } from "lucide-react";
+import { Eye, Pencil, Ban, RotateCcw } from "lucide-react";
 
 type ProductTableRowProps = {
   icon: ReactNode;
@@ -8,7 +8,7 @@ type ProductTableRowProps = {
   category: string;
   quantity: number;
   minimumStock: number;
-  status: "normal" | "low" | "zero";
+  status: "normal" | "low" | "zero" | "inactive";
   onView?: () => void;
   onEdit?: () => void;
   onDeactivate?: () => void;
@@ -29,6 +29,11 @@ const statusStyles = {
     label: "Zerado",
     className: "bg-red-100 text-red-700",
     dot: "bg-red-600",
+  },
+  inactive: {
+    label: "Desativado",
+    className: "bg-gray-200 text-gray-700",
+    dot: "bg-gray-500",
   },
 };
 
@@ -101,8 +106,9 @@ export function ProductTableRow({
           <button
             type="button"
             onClick={onEdit}
+            disabled={!onEdit}
             aria-label="Editar produto"
-            className="transition-colors hover:text-blue-600"
+            className="transition-colors hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-30"
           >
             <Pencil size={19} />
           </button>
@@ -110,10 +116,12 @@ export function ProductTableRow({
           <button
             type="button"
             onClick={onDeactivate}
-            aria-label="Desativar produto"
+            aria-label={
+              status === "inactive" ? "Reativar produto" : "Desativar produto"
+            }
             className="transition-colors hover:text-red-600"
           >
-            <Ban size={19} />
+            {status === "inactive" ? <RotateCcw size={19} /> : <Ban size={19} />}
           </button>
         </div>
       </td>

@@ -6,9 +6,9 @@ import {
   type AuthTokens,
 } from "../lib/session";
 import { AUTH_ENDPOINTS } from "./endpoints";
+import api from "../services/api";
 
-// Sem URL configurada, usa o backend falso em app/api (src/mocks/auth.ts).
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || api.defaults.baseURL;
 
 // Rotas que nunca disparam renovação (evita loop e falso refresh no login).
 const NO_REFRESH_PATHS: string[] = [

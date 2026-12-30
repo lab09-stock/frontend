@@ -4,7 +4,7 @@ export const REFRESH_TOKEN_COOKIE = "refreshToken";
 const ACCESS_TOKEN_MAX_AGE = 60 * 60; // 1 hora
 const REFRESH_TOKEN_MAX_AGE = 60 * 60 * 24 * 7; // 7 dias
 
-// A API real guarda o refresh token em cookie HttpOnly; só o mock o devolve no corpo.
+// A API guarda o refresh token em cookie HttpOnly.
 export type AuthTokens = { token: string; refreshToken?: string };
 
 const readCookie = (name: string) => {

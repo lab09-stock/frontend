@@ -1,4 +1,5 @@
 import api from "./api";
+import stockApi, { type ApiResponse } from "./stockApi";
 import { getToken } from "../lib/session";
 import { categoryMock } from "../mocks/categories";
 import type { Category, CategoryInput } from "../types/category";
@@ -43,3 +44,9 @@ const categoryApi: CategoryService = {
 };
 
 export const categoryService = USE_MOCK ? categoryMock : categoryApi;
+
+// Lista real (API Node), usada no cadastro de produtos
+export async function listCategories() {
+  const response = await stockApi.get<ApiResponse<Category[]>>("/categories");
+  return response.data.data;
+}
